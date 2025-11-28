@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Referencias de Ventas de EDR</title> <!-- Título de la pestaña del navegador -->
+    <!-- Tailwind CSS CDN - Asegura que los estilos se carguen correctamente -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos generales para el cuerpo de la página */
+        body {
+            font-family: 'Inter', sans-serif; /* Fuente limpia y moderna */
+            background-color: #e0e0e0; /* Gris claro para un fondo neutro */
+            margin: 0; /* Elimina el margen predeterminado del body */
+            padding: 0; /* Elimina el padding predeterminado del body */
+        }
+
+        /* Estilos para la cuadrícula de imágenes (collage) */
+        .image-grid {
+            display: grid;
+            /* Columnas responsivas: mínimo 250px, se ajustan para ocupar el espacio disponible */
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem; /* Espacio entre las imágenes */
+            padding: 1.5rem; /* Padding alrededor de la cuadrícula */
+        }
+
+        /* Estilos para cada elemento individual de la imagen */
+        .image-item {
+            overflow: hidden; /* Asegura que la imagen no se desborde del contenedor */
+            border-radius: 0.75rem; /* Bordes redondeados para un aspecto suave */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* Sombra más pronunciada para un efecto 3D sutil */
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out; /* Transición suave para hover */
+            background-color: #ffffff; /* Fondo blanco para cada tarjeta de imagen */
+            display: flex; /* Para centrar el contenido verticalmente si es necesario */
+            flex-direction: column; /* Organiza el contenido en columna */
+            cursor: pointer; /* Indica que el elemento es clickeable */
+        }
+
+        /* Efecto al pasar el ratón sobre un elemento de imagen */
+        .image-item:hover {
+            transform: translateY(-8px); /* Efecto de elevación más notorio */
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15); /* Sombra más intensa al pasar el ratón */
+        }
+
+        /* Estilos para la imagen dentro del elemento */
+        .image-item img {
+            width: 100%; /* La imagen ocupa todo el ancho del contenedor */
+            height: 250px; /* Altura fija para la consistencia del collage */
+            object-fit: cover; /* Recorta la imagen para cubrir el área sin distorsionarla */
+            display: block; /* Elimina el espacio extra debajo de la imagen */
+            border-top-left-radius: 0.75rem; /* Bordes superiores redondeados */
+            border-top-right-radius: 0.75rem; /* Bordes superiores redondeados */
+        }
+
+        /* Estilos para el texto de descripción debajo de la imagen */
+        .image-item .description {
+            padding: 1rem; /* Espacio interno para el texto */
+            text-align: center; /* Centra el texto */
+            font-size: 0.95rem; /* Tamaño de fuente ligeramente más grande */
+            color: #4a5568; /* Color de texto más oscuro para mejor legibilidad */
+        }
+
+        /* Asegura que el contenedor principal ocupe el ancho completo y tenga un máximo para centrar */
+        .container {
+            max-width: 1200px; /* Ancho máximo para el contenido central */
+            margin-left: auto; /* Centra el contenedor */
+            margin-right: auto; /* Centra el contenedor */
+        }
+
+        /* Estilos personalizados para el encabezado llamativo y masculino */
+        .header-custom {
+            background-color: #bdbdbd; /* Gris medio para el fondo del encabezado */
+            color: #000000; /* Negro para el título, como pediste */
+            padding: 2.5rem 1.5rem; /* Más padding para que sea grande */
+            border-radius: 1rem; /* Bordes más redondeados */
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15); /* Sombra más pronunciada */
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05); /* Sombra de texto sutil */
+        }
+
+        .header-custom h1 {
+            font-size: 3.5rem; /* Tamaño de fuente muy grande */
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            color: #000000; /* Asegura que el H1 sea negro */
+        }
+
+        .header-custom p {
+            font-size: 1.3rem; /* Tamaño de fuente más grande para la descripción */
+            color: #333333; /* Un gris oscuro para la descripción */
+        }
+
+        /* Responsive adjustments for header */
+        @media (max-width: 640px) {
+            .header-custom h1 {
+                font-size: 2.5rem; /* Ajuste para móviles */
+            }
+            .header-custom p {
+                font-size: 1rem; /* Ajuste para móviles */
+            }
+        }
+
+        /* Estilos para el modal/lightbox */
+        .modal {
+            position: fixed; /* Fijo en la ventana de visualización */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8); /* Fondo oscuro semitransparente */
+            display: flex; /* Para centrar el contenido */
+            justify-content: center; /* Centrar horizontalmente */
+            align-items: center; /* Centrar verticalmente */
+            z-index: 1000; /* Asegura que esté por encima de todo */
+            opacity: 0; /* Inicialmente invisible */
+            visibility: hidden; /* Inicialmente oculto */
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out; /* Transición suave */
+        }
+
+        .modal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            max-width: 90%; /* Ancho máximo del contenido del modal */
+            max-height: 90%; /* Altura máxima del contenido del modal */
+            background-color: #ffffff; /* Fondo blanco para la imagen */
+            padding: 1rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            position: relative; /* Para el botón de cerrar */
+        }
+
+        .modal-content img {
+            max-width: 100%; /* La imagen se ajusta al tamaño del modal */
+            max-height: 80vh; /* La imagen no excede el 80% del alto de la ventana */
+            display: block;
+            margin: 0 auto; /* Centra la imagen */
+            border-radius: 0.5rem;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 2rem;
+            color: #333;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: #000;
+        }
+
+        /* Estilos para el contenedor del logo */
+        .logo-container {
+            position: fixed; /* Posición fija en la ventana */
+            top: 1rem; /* Margen desde la parte superior */
+            right: 1rem; /* Margen desde la parte derecha */
+            width: 70px; /* Ancho fijo para el logo */
+            height: 70px; /* Altura fija para el logo */
+            background-color: #ffffff; /* Fondo blanco para el logo */
+            border-radius: 50%; /* Forma circular */
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Sombra sutil */
+            display: flex; /* Para centrar la imagen dentro */
+            justify-content: center; /* Centrar horizontalmente */
+            align-items: center; /* Centrar verticalmente */
+            z-index: 999; /* Asegura que esté por encima de la mayoría de los elementos */
+            overflow: hidden; /* Recorta cualquier parte del logo que se desborde */
+            transition: transform 0.2s ease-in-out; /* Transición suave al pasar el ratón */
+        }
+
+        .logo-container:hover {
+            transform: scale(1.05); /* Pequeño efecto de escala al pasar el ratón */
+        }
+
+        .logo-container img {
+            width: 90%; /* La imagen del logo ocupa el 90% del contenedor */
+            height: 90%; /* La imagen del logo ocupa el 90% del contenedor */
+            object-fit: contain; /* Asegura que el logo se vea completo sin recortarse */
+            border-radius: 50%; /* Mantiene la forma circular de la imagen */
+        }
+
+        /* Ajuste para que el logo no se solape con el encabezado en pantallas pequeñas */
+        @media (max-width: 640px) {
+            .logo-container {
+                top: 0.5rem;
+                right: 0.5rem;
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+    <!-- Contenedor para el logo en la esquina -->
+    <div class="logo-container">
+        <!-- Reemplaza 'src' con la URL de tu logo -->
+        <img src="https://i.imgur.com/uwn7z8w.jpeg" alt="Logo de EDR">
+    </div>
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <!-- Encabezado de la página -->
+        <header class="text-center mb-12 header-custom">
+            <h1 class="font-extrabold">
+                Referencias de Ventas de EDR
+            </h1>
+            <p class="max-w-2xl mx-auto px-4">
+                Explora la calidad y confianza en cada una de nuestras ventas. ¡Tu satisfacción es nuestra mejor referencia!
+            </p>
+        </header>
+
+        <!-- Sección de la galería de fotos -->
+        <section class="image-grid">
+            <!-- Bloque de imagen de referencia (duplicado 20 veces) -->
+            <!-- Recuerda: Reemplaza 'src' con la URL de tu foto de referencia de venta -->
+            <div class="image-item">
+                <!-- EJEMPLO: REEMPLAZA ESTA URL CON LA URL DIRECTA DE TU IMAGEN DE IMGUR -->
+                <img src="https://i.imgur.com/ZZHpcPu.jpeg" alt="Venta Realizada 1">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/wtefb3j_d.webp?maxwidth=760&fidelity=grand" alt="Venta Realizada 2">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/wYrufhZ_d.webp?maxwidth=760&fidelity=grand" alt="Venta Realizada 3">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/F5AL6WP.jpeg" alt="Venta Realizada 4">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/aK7QgSM.jpeg" alt="Venta Realizada 5">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/sGYjMBS.jpeg" alt="Venta Realizada 6">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/xfCwbzS.jpeg" alt="Venta Realizada 7">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/buEwNUE.jpeg" alt="Venta Realizada 8">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/YMuAnBi.jpeg" alt="Venta Realizada 9">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/YlCx0kj.jpeg" alt="Venta Realizada 10">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/FtZVBlK.jpeg" alt="Venta Realizada 11">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/bFSNsh5.jpeg" alt="Venta Realizada 12">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/Bp6lpCo.jpeg" alt="Venta Realizada 13">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/2l5aU2Y.jpeg" alt="Venta Realizada 14">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/Q73bvCl.jpeg" alt="Venta Realizada 15">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/kuKudFl.jpeg" alt="Venta Realizada 16">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/sd97pLQ.jpeg" alt="Venta Realizada 17">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/uIVICG8.jpeg" alt="Venta Realizada 18">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/hSn5lFQ.jpeg" alt="Venta Realizada 19">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+            <div class="image-item">
+                <img src="https://i.imgur.com/bl1aDLj.jpeg" alt="Venta Realizada 20">
+                <div class="description">
+                    <p>Venta Realizada</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Nuevo mensaje al final de la galería -->
+        <div class="text-center mt-12 p-6 bg-white rounded-lg shadow-md max-w-2xl mx-auto">
+            <p class="text-lg text-gray-700 mb-4">
+                Tenemos miles de referencias, estas son solo algunas de las cuales puedes visualizar.
+            </p>
+            <p class="text-xl font-semibold text-gray-800">
+                Si deseas que te muestre más, ¡házmelo saber por WhatsApp!
+            </p>
+            <!-- Opcional: Puedes añadir un botón o enlace directo a WhatsApp aquí si lo deseas -->
+            <!-- <a href="https://wa.me/TUNUMERODEWHATSAPP" target="_blank" class="inline-block mt-4 bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300">
+                Enviar mensaje por WhatsApp
+            </a> -->
+        </div>
+
+        <!-- Pie de página -->
+        <footer class="text-center mt-12 p-6 text-gray-500 text-sm bg-white rounded-lg shadow-md">
+            <p>&copy; 2025 EDR. Todos los derechos reservados.</p>
+        </footer>
+    </div>
+
+    <!-- Modal para la vista ampliada de la imagen -->
+    <div id="imageModal" class="modal">
+        <span class="modal-close" id="closeModalBtn">&times;</span>
+        <div class="modal-content">
+            <img id="modalImage" src="" alt="Imagen ampliada">
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const imageItems = document.querySelectorAll('.image-item img');
+            const imageModal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+
+            // Función para abrir el modal
+            function openModal(imageSrc, imageAlt) {
+                modalImage.src = imageSrc;
+                modalImage.alt = imageAlt;
+                imageModal.classList.add('open');
+            }
+
+            // Función para cerrar el modal
+            function closeModal() {
+                imageModal.classList.remove('open');
+                modalImage.src = ''; // Limpiar la imagen para liberar memoria
+            }
+
+            // Añadir event listener a cada imagen para abrir el modal
+            imageItems.forEach(img => {
+                img.addEventListener('click', () => {
+                    openModal(img.src, img.alt);
+                });
+            });
+
+            // Cerrar el modal al hacer clic fuera de la imagen (en el fondo oscuro)
+            imageModal.addEventListener('click', (e) => {
+                if (e.target === imageModal) { // Solo si se hace clic en el fondo del modal
+                    closeModal();
+                }
+            });
+
+            // Cerrar el modal al hacer clic en el botón de cerrar
+            closeModalBtn.addEventListener('click', closeModal);
+
+            // Cerrar el modal al presionar la tecla Esc
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && imageModal.classList.contains('open')) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
